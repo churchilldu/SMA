@@ -6,6 +6,7 @@ using SuperMemoAssistant.Tests.Pdfium;
 using Xunit;
 
 /// <summary>Maps the real outline of <see cref="TestPdf" />: "Chapter 1" (page 1) with the child "Section 1.1" (page 2).</summary>
+[Collection("PDFium")]
 public sealed class PdfOutlineTests : IDisposable
 {
   private readonly PdfDocument _document = PdfDocument.Load(TestPdf.Build());

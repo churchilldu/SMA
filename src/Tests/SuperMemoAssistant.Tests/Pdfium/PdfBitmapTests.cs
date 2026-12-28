@@ -3,6 +3,7 @@ namespace SuperMemoAssistant.Tests.Pdfium;
 using SuperMemoAssistant.Pdfium;
 using Xunit;
 
+[Collection("PDFium")]
 public sealed class PdfBitmapTests
 {
   [Fact]

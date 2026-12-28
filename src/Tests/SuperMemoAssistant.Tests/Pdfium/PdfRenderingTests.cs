@@ -3,6 +3,7 @@ namespace SuperMemoAssistant.Tests.Pdfium;
 using SuperMemoAssistant.Pdfium;
 using Xunit;
 
+[Collection("PDFium")]
 public sealed class PdfRenderingTests : IDisposable
 {
   private const int White = unchecked((int)0xFFFFFFFF);

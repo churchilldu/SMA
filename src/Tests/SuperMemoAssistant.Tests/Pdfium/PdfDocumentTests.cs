@@ -3,6 +3,7 @@ namespace SuperMemoAssistant.Tests.Pdfium;
 using SuperMemoAssistant.Pdfium;
 using Xunit;
 
+[Collection("PDFium")]
 public sealed class PdfDocumentTests : IDisposable
 {
   private readonly PdfDocument _document = PdfDocument.Load(TestPdf.Build());

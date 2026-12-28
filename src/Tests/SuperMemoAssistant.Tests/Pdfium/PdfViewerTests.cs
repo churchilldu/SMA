@@ -8,6 +8,7 @@ using SuperMemoAssistant.Pdfium.Wpf;
 using Xunit;
 
 /// <summary>Drives the WPF viewer off-screen through its real render path: layout, progressive canvas, and compositing.</summary>
+[Collection("PDFium")]
 public sealed class PdfViewerTests
 {
   private const int Width = 700, Height = 900;
