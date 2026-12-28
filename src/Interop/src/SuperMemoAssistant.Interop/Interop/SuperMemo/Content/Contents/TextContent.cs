@@ -81,11 +81,27 @@ namespace SuperMemoAssistant.Interop.SuperMemo.Content.Contents
 
     #region Properties & Fields - Public
 
-    public bool   Html { get; set; }
-    public string Text { get; set; }
+    public bool     Html     { get; set; }
+    public string   Text     { get; set; }
 
-    [field: NonSerialized]
-    public Encoding Encoding { get; set; }
+    /// <summary>
+    ///   The text encoding. Only its code page crosses the process boundary between a plugin and SMA: Encoding objects
+    ///   cannot, and an element sent with one failed to be created.
+    /// </summary>
+    public Encoding Encoding
+    {
+      get => _encoding ??= Encoding.GetEncoding(_codePage);
+      set
+      {
+        _encoding = value;
+        _codePage = (value ?? Encoding.Unicode).CodePage;
+      }
+    }
+
+    [NonSerialized]
+    private Encoding _encoding;
+
+    private int _codePage = Encoding.Unicode.CodePage;
 
     #endregion
 
