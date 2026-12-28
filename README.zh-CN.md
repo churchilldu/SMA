@@ -4,7 +4,7 @@
 
 > 本文档是英文 [README](README.md) 的中文译本。英文版是主要版本;如两者不一致,以英文版为准。
 
-SuperMemoAssistant(SMA)为 **SuperMemo 20(64 位)** 提供插件。它延续 [supermemo/SuperMemoAssistant](https://github.com/supermemo/SuperMemoAssistant) 和 [supermemo/SuperMemoAssistant.Plugins.PDF](https://github.com/supermemo/SuperMemoAssistant.Plugins.PDF),并保留原作者的 MIT 版权声明。这是独立的社区项目,不是上游官方版本。
+SuperMemoAssistant(SMA)为 **SuperMemo 20(64 位)** 提供插件:导入图书、PDF 和网页进行渐进阅读,查词,制作图像遮挡卡片,渲染 LaTeX 公式,还可以在命令面板中按名称运行任何命令。
 
 ## 安装
 
@@ -48,6 +48,10 @@ SMA 只在以下情况联网:在 GitHub 上检查更新、在“浏览插件”�
 - [参与贡献](CONTRIBUTING.zh-CN.md),包括源码结构
 - [更新日志](CHANGELOG.zh-CN.md)
 - [项目来源与许可](docs/provenance.zh-CN.md)
+
+## 致谢
+
+SMA 延续 [supermemo/SuperMemoAssistant](https://github.com/supermemo/SuperMemoAssistant) 和 [supermemo/SuperMemoAssistant.Plugins.PDF](https://github.com/supermemo/SuperMemoAssistant.Plugins.PDF),并保留原作者的 MIT 版权声明。这是独立的社区项目,不是上游官方版本。
 
 ## 许可
 

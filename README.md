@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-SuperMemoAssistant (SMA) adds plugins to **SuperMemo 20 (64-bit)**. It continues [supermemo/SuperMemoAssistant](https://github.com/supermemo/SuperMemoAssistant) and [supermemo/SuperMemoAssistant.Plugins.PDF](https://github.com/supermemo/SuperMemoAssistant.Plugins.PDF), and keeps their authors' MIT copyright notices. It is an independent community project, not an official upstream release.
+SuperMemoAssistant (SMA) adds plugins to **SuperMemo 20 (64-bit)**. Import books, PDFs, and web pages for incremental reading, look up words, make image occlusion items, render LaTeX formulas, and run any command by name from a keyboard palette.
 
 ## Install
 
@@ -46,6 +46,10 @@ SMA goes online only to check GitHub for updates, to list plugins in "Browse plu
 - [Contributing](CONTRIBUTING.md), including the source layout
 - [Changelog](CHANGELOG.md)
 - [Project provenance](docs/provenance.md)
+
+## Credits
+
+SMA continues [supermemo/SuperMemoAssistant](https://github.com/supermemo/SuperMemoAssistant) and [supermemo/SuperMemoAssistant.Plugins.PDF](https://github.com/supermemo/SuperMemoAssistant.Plugins.PDF), and keeps their authors' MIT copyright notices. It is an independent community project, not an official upstream release.
 
 ## License
 
