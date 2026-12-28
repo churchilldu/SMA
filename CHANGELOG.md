@@ -2,8 +2,14 @@
 
 **English** | [简体中文](CHANGELOG.zh-CN.md)
 
-## 3.2.0 - 2026-12-25
+## 3.2.0 - 2026-12-28
 
+- **Plugins create elements again.** Plugins could not add text elements to SuperMemo: importing a book, a PDF file, web pages, feeds or a Markdown outline, PDF extracts, dictionary extracts and the Local API failed. When an element was created, SuperMemo 20 showed "Unknown element type: HTML" and the text lost its HTML formatting. Both work again: new elements get their HTML, image and sound content, without an error message.
+- **Dictionary without a key.** The Dictionary plugin looks words up in Wiktionary, with pronunciations from dictionaryapi.dev. It works right after installation: no account and no key. It needs internet access, and the words that you look up are sent to these services. The definitions show their source and license (CC BY-SA).
+- **Oxford is optional.** The Oxford Dictionaries API is now a paid service. If you have a plan, enter its app ID and key in the Dictionary settings to use Oxford first.
+- **Dictionary window.** It shows a clear message when a word is not found or when the internet is not available, instead of loading forever. Examples show again, also with a saved template. Created topics get the word as their title and a reference to the source.
+- **Command palette.** A click on a command runs that command. Before, a click ran the first command of the list.
+- **Plugins that stop.** SMA no longer closes when a plugin stops while SMA sends it data.
 - **Hide on Close plugin (optional).** A new plugin makes the close button of SuperMemo run SuperMemo's built-in **Hide SuperMemo** action instead of closing it: the window goes to the system tray, and clicking the tray icon restores it. Install it from **Browse plugins**; it is not in the installer, and you can turn it off in its settings. File > Exit and the tray Exit item still close SuperMemo. The plugin needs SMA 3.2.0 or later.
 - **Hide on close (plugin API).** `ISuperMemo.HideOnClose` asks SMA to turn SuperMemo's close button into its built-in Hide SuperMemo action. Older SMA versions do not have this member.
 

@@ -4,8 +4,14 @@
 
 > 英文版 [CHANGELOG](CHANGELOG.md) 是主要版本,包含完整的变更列表。本文件给出 3.0.0 的摘要,并保留 SuperMemo 19.1 各版本的中文原文。
 
-## 3.2.0 — 2026-12-25
+## 3.2.0 — 2026-12-28
 
+- **插件可以再次创建元素:** 此前插件无法向 SuperMemo 添加文本元素:导入图书、PDF 文件、网页、订阅源或 Markdown 大纲,PDF 摘录、词典摘录以及 Local API 都会失败。即使创建了元素,SuperMemo 20 也会显示 "Unknown element type: HTML",文字会丢失 HTML 格式。现在两个问题都已修复:新元素会包含其 HTML、图片和声音内容,不再显示错误信息。
+- **无需密钥的词典:** Dictionary 插件在 Wiktionary 中查询单词,发音来自 dictionaryapi.dev。安装后即可使用,无需账户和密钥。它需要联网,你查询的单词会发送到这些服务。释义会注明来源和许可证(CC BY-SA)。
+- **Oxford 为可选项:** Oxford Dictionaries API 现在是付费服务。如果你有付费计划,可在 Dictionary 设置中输入 app ID 和密钥,优先使用 Oxford。
+- **词典窗口:** 找不到单词或无法联网时会显示明确的提示,而不是一直加载。示例会重新显示,包括使用已保存模板时。创建的主题以该单词为标题,并带有来源引用。
+- **命令面板:** 点击某个命令会运行该命令。此前点击总是运行列表中的第一个命令。
+- **停止的插件:** SMA 向某个插件发送数据时,如果该插件停止,SMA 不再关闭。
 - **Hide on Close 插件（可选）:** 新插件让 SuperMemo 的关闭按钮执行其内置的 **Hide SuperMemo** 操作，而不是退出程序：窗口隐藏到系统托盘，点击托盘图标即可恢复。请从“浏览插件”安装；它不在安装程序中，可在插件设置中关闭。File > Exit 和托盘菜单的 Exit 仍会关闭 SuperMemo。该插件需要 SMA 3.2.0 或更高版本。
 - **关闭时隐藏（插件 API）:** `ISuperMemo.HideOnClose` 让 SMA 将 SuperMemo 的关闭按钮改为其内置 Hide SuperMemo 操作。旧版 SMA 没有该成员。
 

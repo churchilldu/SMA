@@ -1,5 +1,14 @@
 # SuperMemo Assistant change log. SMA shows this file after an update.
 
+[3.2.0 / 2026-12-28]
+- Fixed: Plugins can add text elements again: book, PDF, web page, feed and outline imports, PDF and dictionary extracts, and the Local API. New elements keep their HTML, image and sound content, and SuperMemo no longer shows "Unknown element type: HTML".
+- Changed: The Dictionary plugin works without an account or key. It looks words up in Wiktionary and needs internet access.
+- Changed: Oxford Dictionaries is optional, for users who have a paid plan.
+- Fixed: The dictionary window shows a message when a word is not found or the internet is not available, and shows examples again.
+- Fixed: A click on a command of the palette runs that command, not the first one.
+- Fixed: SMA no longer closes when a plugin stops while SMA sends it data.
+- Added: The optional Hide on Close plugin, from Browse plugins. SuperMemo's close button hides SuperMemo to the tray instead of exiting it.
+
 [3.1.3 / 2026-10-09]
 - Fixed: SMA no longer closes when its plugins start slowly, for example on the first start after an update.
 
