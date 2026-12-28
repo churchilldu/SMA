@@ -7,7 +7,7 @@
 ## 3.2.0 — 2026-12-25
 
 - **Hide on Close 插件（可选）:** 新插件让 SuperMemo 的关闭按钮执行其内置的 **Hide SuperMemo** 操作，而不是退出程序：窗口隐藏到系统托盘，点击托盘图标即可恢复。请从“浏览插件”安装；它不在安装程序中，可在插件设置中关闭。File > Exit 和托盘菜单的 Exit 仍会关闭 SuperMemo。该插件需要 SMA 3.2.0 或更高版本。
-- **关闭时隐藏（插件 API）:** `ISuperMemo.HideOnClose` 让 SMA 将 SuperMemo 的关闭按钮改为其内置 Hide SuperMemo 操作。拦截由 SMA 注入的代理组件完成；旧版 SMA 没有该成员。
+- **关闭时隐藏（插件 API）:** `ISuperMemo.HideOnClose` 让 SMA 将 SuperMemo 的关闭按钮改为其内置 Hide SuperMemo 操作。旧版 SMA 没有该成员。
 
 ## 3.1.3 — 2026-10-09
 

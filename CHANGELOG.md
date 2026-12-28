@@ -5,7 +5,7 @@
 ## 3.2.0 - 2026-12-25
 
 - **Hide on Close plugin (optional).** A new plugin makes the close button of SuperMemo run SuperMemo's built-in **Hide SuperMemo** action instead of closing it: the window goes to the system tray, and clicking the tray icon restores it. Install it from **Browse plugins**; it is not in the installer, and you can turn it off in its settings. File > Exit and the tray Exit item still close SuperMemo. The plugin needs SMA 3.2.0 or later.
-- **Hide on close (plugin API).** `ISuperMemo.HideOnClose` asks SMA to turn SuperMemo's close button into its built-in Hide SuperMemo action. The interception runs in SMA's injected agent; older SMA versions do not have this member.
+- **Hide on close (plugin API).** `ISuperMemo.HideOnClose` asks SMA to turn SuperMemo's close button into its built-in Hide SuperMemo action. Older SMA versions do not have this member.
 
 ## 3.1.3 - 2026-10-09
 
