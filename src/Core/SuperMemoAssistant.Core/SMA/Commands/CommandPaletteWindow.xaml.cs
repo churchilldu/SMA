@@ -50,8 +50,10 @@ namespace SuperMemoAssistant.SMA.Commands
 
     private void ResultsList_MouseUp(object sender, MouseButtonEventArgs e)
     {
-      if (e.ChangedButton == MouseButton.Left)
-        Choose(_model.Selected);
+      // The rows cannot take the focus, so a click does not select them: run the row under the mouse, not the highlighted one.
+      if (e.ChangedButton == MouseButton.Left
+        && System.Windows.Controls.ItemsControl.ContainerFromElement(ResultsList, (DependencyObject)e.OriginalSource) is FrameworkElement { DataContext: PaletteEntry entry })
+        Choose(entry);
     }
 
     private void Window_Deactivated(object sender, EventArgs e)
