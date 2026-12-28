@@ -65,7 +65,7 @@ SMA/
 - Central package management (`Directory.Packages.props`) with transitive pinning + NuGetAudit; csproj files carry no versions.
 - NoWarn is intentional: CS1591, CS0067 (PropertyChanged.Fody), NU1701 (mshtml PIA), CA1416, SYSLIB0014, CS0618.
 - Fody everywhere: Anotar.Serilog (`LogTo.*`), PropertyChanged, AsyncErrorHandler; one FodyWeavers.xml per project.
-- SDK 10.0.401 (`global.json`, rollForward latestFeature); test runner is Microsoft.Testing.Platform.
+- SDK 10.0.405 (`global.json`, rollForward latestFeature); test runner is Microsoft.Testing.Platform.
 - Every in-repo library is a ProjectReference; no internal NuGet.
 - Large types split into partial classes by concern; MIT license region header on legacy files.
 - Docs are bilingual: update both EN and zh-CN (`*.zh-CN.md` twin or sections in one file).
