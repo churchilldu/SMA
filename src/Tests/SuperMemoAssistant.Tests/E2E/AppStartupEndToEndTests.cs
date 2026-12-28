@@ -60,7 +60,9 @@ public sealed partial class AppStartupEndToEndTests
     app.SeedPlugin("SuperMemoAssistant.Plugins.Themes");
     app.Launch("");
 
-    var log = await WaitForLogAsync(app, l => PluginsStarted(l) is not null, TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
+    // The plugin registers its hook from its own process, so the line can follow the plugins-started summary.
+    var log = await WaitForLogAsync(app, l => PluginsStarted(l) is not null && l.Contains("Launch hook Themes registered"),
+                                    TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
     Step(log);
 
     Assert.Equal((1, 0), PluginsStarted(log));
