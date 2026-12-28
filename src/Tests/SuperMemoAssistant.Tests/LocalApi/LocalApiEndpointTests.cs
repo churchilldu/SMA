@@ -199,11 +199,20 @@ public sealed class LocalApiEndpointTests : IAsyncDisposable
   public async Task Creates_RunOneAtATime_AndABusySuperMemoGives503()
   {
     await using var api = LocalApiHarness.Create(configure: o => o with { SuperMemoTimeout = TimeSpan.FromMilliseconds(300) });
-    api.Gateway.CreateDelay = TimeSpan.FromMilliseconds(600);
+    using var hold = new ManualResetEventSlim(false);
+    api.Gateway.HoldCreates = hold;
 
-    var first  = api.SendAsync(HttpMethod.Post, "/api/v1/elements", new { type = "topic", html = "<p>1</p>" });
-    var second = api.SendAsync(HttpMethod.Post, "/api/v1/elements", new { type = "topic", html = "<p>2</p>" });
-    var results = await Task.WhenAll(first, second);
+    HttpResponseMessage[] results;
+    try
+    {
+      var first  = api.SendAsync(HttpMethod.Post, "/api/v1/elements", new { type = "topic", html = "<p>1</p>" });
+      var second = api.SendAsync(HttpMethod.Post, "/api/v1/elements", new { type = "topic", html = "<p>2</p>" });
+      results = await Task.WhenAll(first, second);
+    }
+    finally
+    {
+      hold.Set(); // SuperMemo answers only after both requests gave up, however late their time-outs fire
+    }
 
     Assert.All(results, r => Assert.Equal(HttpStatusCode.ServiceUnavailable, r.StatusCode));
     Assert.Contains("busy", await LocalApiHarness.ErrorAsync(results[0]));

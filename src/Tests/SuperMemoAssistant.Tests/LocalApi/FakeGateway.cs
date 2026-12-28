@@ -21,8 +21,8 @@ internal sealed class FakeGateway : ISuperMemoGateway
 
   public List<int> Navigated { get; } = [];
 
-  /// <summary>How long CreateElement blocks, to simulate a busy SuperMemo.</summary>
-  public TimeSpan CreateDelay { get; set; } = TimeSpan.Zero;
+  /// <summary>When set, CreateElement blocks until the event is set, to simulate a busy SuperMemo.</summary>
+  public ManualResetEventSlim? HoldCreates { get; set; }
 
   /// <summary>The largest number of CreateElement calls that ran at the same time.</summary>
   public int MaxConcurrentCreates { get; private set; }
@@ -49,7 +49,7 @@ internal sealed class FakeGateway : ISuperMemoGateway
     lock (_lock)
       MaxConcurrentCreates = Math.Max(MaxConcurrentCreates, running);
 
-    Thread.Sleep(CreateDelay);
+    HoldCreates?.Wait();
     Interlocked.Decrement(ref _running);
 
     lock (_lock)
