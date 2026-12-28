@@ -1,4 +1,4 @@
-// Code-shape rules for SuperMemo 20 symbols that RTTI does not name: unit globals and two unnamed TElWind methods.
+// Code-shape rules for SuperMemo 20 symbols that RTTI does not name: unit globals, two unnamed TElWind methods and a literal.
 // Each rule is anchored on an RTTI-named function and documents the instruction shape it expects.
 namespace SuperMemoAssistant.Hooks.Symbols;
 
@@ -110,6 +110,26 @@ internal sealed class Sm20CodeShapes(DelphiRtti rtti, CodeShapes code, Func<stri
     var b = LastCall(method("TElWind", "MIJumpIntervalClick"), "RestoreLearningMode (MIJumpIntervalClick)");
 
     return a == b ? a : throw new SymbolResolutionException($"RestoreLearningMode: candidates differ (0x{a:X} vs 0x{b:X}).");
+  }
+
+  /// <summary>
+  ///   The component type reader upper-cases the "Type=" value and compares it with literals in turn
+  ///   (<c>lea rdx,[rip+literal]; call compare</c>), then loads "Unknown element type: " for the error. Returns the VA of the
+  ///   characters of the HTML entry, which SuperMemo 20 spells "Html" and so never matches.
+  /// </summary>
+  public ulong HtmlComponentTypeName()
+  {
+    var message = Single(code.Utf16Literals("Unknown element type: ").ToHashSet(), "Unknown element type message");
+    var sites   = code.References(message, context: 256).ToList();
+    if (sites.Count != 1)
+      throw new SymbolResolutionException($"HTML component type name: expected one use of the message, found {sites.Count}.");
+
+    var html = sites[0].Before
+                       .Where(ins => ins.Mnemonic == Mnemonic.Lea && ins.IsIPRelativeMemoryOperand)
+                       .Select(ins => ins.IPRelativeMemoryAddress)
+                       .Where(va => code.Utf16At(va, 5) == "Html\0")
+                       .ToHashSet();
+    return Single(html, "HTML component type name");
   }
 
   private ulong LastCall(ulong function, string what)

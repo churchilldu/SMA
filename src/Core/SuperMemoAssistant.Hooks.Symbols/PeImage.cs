@@ -81,6 +81,29 @@ internal sealed class PeImage
     return o < 0 ? 0 : U64(o);
   }
 
+  /// <summary>VAs in .text where the UTF-16 characters of <paramref name="text" /> start.</summary>
+  public IEnumerable<ulong> FindUtf16InText(string text)
+  {
+    var needle = Encoding.Unicode.GetBytes(text);
+    var start  = Text.PointerToRawData;
+    var end    = start + Text.SizeOfRawData;
+
+    for (var at = Bytes.AsSpan(start, end - start).IndexOf(needle); at >= 0;)
+    {
+      yield return TextStartVa + (ulong)at;
+
+      var next = Bytes.AsSpan(start + at + 2, end - start - at - 2).IndexOf(needle);
+      at = next < 0 ? -1 : at + 2 + next;
+    }
+  }
+
+  /// <summary>Reads <paramref name="length" /> UTF-16 characters at <paramref name="va" />, or an empty string when unmapped.</summary>
+  public string Utf16At(ulong va, int length)
+  {
+    var o = Offset(va);
+    return o < 0 || o + length * 2 > Bytes.Length ? string.Empty : Encoding.Unicode.GetString(Bytes, (int)o, length * 2);
+  }
+
   /// <summary>Reads a Delphi ShortString (length byte followed by UTF-8 bytes).</summary>
   public string ShortString(long offset) =>
     offset < 0 ? string.Empty : Encoding.UTF8.GetString(Bytes, (int)offset + 1, Bytes[offset]);

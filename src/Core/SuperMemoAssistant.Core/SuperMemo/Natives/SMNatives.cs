@@ -21,6 +21,8 @@ namespace SuperMemoAssistant.SuperMemo.Natives
       SMMain   = new TSMMain(symbols, moduleBase);
       Database = new TDatabase(symbols, moduleBase);
       Registry = new TRegistry(symbols, Database);
+
+      _htmlComponentTypeName = symbols.HtmlComponentTypeNameRva == 0 ? IntPtr.Zero : moduleBase + (nint)symbols.HtmlComponentTypeNameRva;
     }
 
     public TGlobals  Globals  { get; }

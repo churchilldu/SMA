@@ -58,6 +58,7 @@ public class SymbolResolverTests
     Assert.Equal(0x20, table.Pointers[NativePointer.Globals_CurrentConceptIdPtr] - table.Pointers[NativePointer.Globals_CurrentConceptGroupIdPtr]);
     Assert.Equal(NativeReturnKind.Byte, table.Methods[NativeMethod.FileSpace_IsSlotOccupied].ReturnKind);
     Assert.Equal((IntPtr)(0x10000 + 0xEAEB90), table.GlobalAddress(NativePointer.ElWdw_InstancePtr, 0x10000));
+    Assert.Equal(0x9EDC64, table.HtmlComponentTypeNameRva);
   }
 
   [Fact]

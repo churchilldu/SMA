@@ -61,7 +61,20 @@ internal sealed class CodeShapes
   ///   Finds every direct call to <paramref name="target" /> in .text with a linear sweep, returning each call with the
   ///   <paramref name="context" /> instructions decoded before it (oldest first).
   /// </summary>
-  public IEnumerable<(ulong Site, Instruction[] Before)> CallSites(ulong target, int context)
+  public IEnumerable<(ulong Site, Instruction[] Before)> CallSites(ulong target, int context) =>
+    Sites(ins => ins.FlowControl == FlowControl.Call && ins.Op0Kind == OpKind.NearBranch64 && ins.NearBranchTarget == target, context);
+
+  /// <summary>Like <see cref="CallSites" />, for every instruction whose RIP-relative operand is <paramref name="target" />.</summary>
+  public IEnumerable<(ulong Site, Instruction[] Before)> References(ulong target, int context) =>
+    Sites(ins => ins.IsIPRelativeMemoryOperand && ins.IPRelativeMemoryAddress == target, context);
+
+  /// <summary>VAs in .text where the UTF-16 characters of <paramref name="text" /> start (Delphi string literals live there).</summary>
+  public IEnumerable<ulong> Utf16Literals(string text) => _pe.FindUtf16InText(text);
+
+  /// <summary>Reads <paramref name="length" /> UTF-16 characters at <paramref name="va" />.</summary>
+  public string Utf16At(ulong va, int length) => _pe.Utf16At(va, length);
+
+  private IEnumerable<(ulong Site, Instruction[] Before)> Sites(Func<Instruction, bool> match, int context)
   {
     var text    = _pe.Text;
     var decoder = Decoder.Create(64, new ByteArrayCodeReader(_pe.Bytes, text.PointerToRawData, text.SizeOfRawData));
@@ -75,7 +88,7 @@ internal sealed class CodeShapes
     {
       decoder.Decode(out var ins);
 
-      if (ins.FlowControl == FlowControl.Call && ins.Op0Kind == OpKind.NearBranch64 && ins.NearBranchTarget == target)
+      if (match(ins))
       {
         var n      = (int)Math.Min(count, context);
         var before = new Instruction[n];

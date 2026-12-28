@@ -20,6 +20,7 @@ public static class SymbolResolver
     var methods  = new Dictionary<NativeMethod, MethodSymbol>();
     var pointers = new Dictionary<NativePointer, long>();
     long hideSuperMemoClickRva = 0;
+    long htmlComponentTypeNameRva = 0;
 
     DelphiMethod Method(string cls, string name)
     {
@@ -81,13 +82,19 @@ public static class SymbolResolver
     {
       // Optional: HideOnClose stays unavailable on a build without this handler; the rest of SMA still starts.
     }
+    try { htmlComponentTypeNameRva = pe.ToRva(shapes.HtmlComponentTypeName()); }
+    catch (SymbolResolutionException)
+    {
+      // Optional: a build that reads its HTML component type correctly needs no correction.
+    }
 
     if (errors.Count > 0)
       throw new SymbolResolutionException("Unresolved SuperMemo symbols:" + Environment.NewLine + string.Join(Environment.NewLine, errors));
 
     return new SymbolTable(pe.BuildId, methods, pointers)
     {
-      HideSuperMemoClickRva = hideSuperMemoClickRva,
+      HideSuperMemoClickRva    = hideSuperMemoClickRva,
+      HtmlComponentTypeNameRva = htmlComponentTypeNameRva,
     };
   }
 

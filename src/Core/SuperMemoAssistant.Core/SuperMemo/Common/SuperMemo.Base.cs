@@ -208,6 +208,9 @@ namespace SuperMemoAssistant.SuperMemo.Common
 
       Core.Natives = natives;
 
+      // SuperMemo is still suspended: correct this before it can import any element text.
+      natives.CorrectHtmlComponentTypeName(SMProcess);
+
       _ignoreUserConfirmationPtr = SMProcess[Core.Natives.Globals.IgnoreUserConfirmationPtr];
 
       await Core.SMA.OnSMStartingAsync().ConfigureAwait(false);

@@ -33,6 +33,13 @@ public sealed class SymbolTable
   [JsonIgnore]
   public long HideSuperMemoClickRva { get; set; }
 
+  /// <summary>
+  ///   RVA of the characters of the HTML component type name, or 0 when this build does not have it. Resolved on every
+  ///   build like <see cref="HideSuperMemoClickRva" />.
+  /// </summary>
+  [JsonIgnore]
+  public long HtmlComponentTypeNameRva { get; set; }
+
   /// <summary>Absolute address of a unit global in a process where sm20.exe is mapped at <paramref name="moduleBase" />.</summary>
   public IntPtr GlobalAddress(NativePointer pointer, IntPtr moduleBase)
   {
