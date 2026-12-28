@@ -17,6 +17,19 @@ dotnet test --solution SuperMemoAssistant.slnx
 - The end-to-end tests are opt-in (`SMA_E2E=1`). They start a sandbox copy of SuperMemo on a hidden desktop. Run them before a release and after a change to launch, plugin loading, or the Themes plugin.
 - Tests find SuperMemo from `SMA_SM_ROOT`, else from the `sm20.exe` that SMA is set up with, else from the `.kno` association. Do not write a drive letter or a user folder into code, tests, docs, or the agent skill. Tests check some of these rules.
 
+## Source layout
+
+- `src/Core`: the app and its core.
+- `src/Interop`: the plugin API.
+- `src/Services`: shared services for the app and the plugins.
+- `src/Plugins`: the plugins, the PDF engine, and its viewer.
+- `src/Themes`: the engine of the Themes plugin and of `sma-cards`.
+- `src/Tools`: the plugin feed generator, and `sma-cards`, a console tool that edits the cards of a collection while SuperMemo is closed.
+- `skills/supermemo-appearance`: an agent skill for AI assistants that change how SuperMemo and its cards look. Link or copy the folder into your assistant's skills folder.
+- `src/Tests`: unit, integration, and end-to-end tests.
+- `libs`: libraries that SMA uses, such as the plugin manager.
+- `build`: the release and plugin feed scripts.
+
 ## Rules that tests enforce
 
 - `Core` and `Interop` do not reference the Themes engine. The engine references no SMA, WPF, or plugin code, and its public types are a fixed list (`ArchitectureTests`). Add a public type only on purpose, and change the list in the same commit.

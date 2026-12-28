@@ -2,94 +2,53 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-SuperMemoAssistant (SMA) adds plugins to **SuperMemo 20 (64-bit)** on **.NET 10**. This project continues [supermemo/SuperMemoAssistant](https://github.com/supermemo/SuperMemoAssistant) and [supermemo/SuperMemoAssistant.Plugins.PDF](https://github.com/supermemo/SuperMemoAssistant.Plugins.PDF). Credit belongs to the original authors and contributors, and this project keeps their MIT copyright notices. It is an independent community project, not an official upstream release.
+SuperMemoAssistant (SMA) adds plugins to **SuperMemo 20 (64-bit)**. It continues [supermemo/SuperMemoAssistant](https://github.com/supermemo/SuperMemoAssistant) and [supermemo/SuperMemoAssistant.Plugins.PDF](https://github.com/supermemo/SuperMemoAssistant.Plugins.PDF), and keeps their authors' MIT copyright notices. It is an independent community project, not an official upstream release.
 
-To install SMA, see the [installation guide](docs/installation.md).
+## Install
 
-## Requirements
-
-- Windows x64 and the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64). `Setup.exe` installs the runtime if it is missing.
-- SuperMemo **20, 64-bit**. SuperMemo 19.1 is not supported.
-- SMA is tested with SuperMemo 20. If your SuperMemo version is not supported, SMA tells you and does not connect to it.
+Follow the [installation guide](docs/installation.md). You need Windows x64 and SuperMemo 20, 64-bit; SuperMemo 19.1 is not supported. `Setup.exe` installs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) if it is missing. If SMA does not support your SuperMemo build, it tells you and does not connect.
 
 ## Plugins
 
-The installer includes nine plugins, and they update together with SMA.
+These nine plugins come with the installer and update with SMA:
 
 | Plugin | What it does |
 | --- | --- |
 | Books | Imports EPUB books and Kindle highlights as incremental-reading topics. |
-| Dictionary | Looks up the selected word and creates elements from the definitions. |
-| Formulation | Checks items against the 20 rules of formulating knowledge and suggests how to improve them. |
+| Dictionary | Creates elements from the definitions of the selected word. |
+| Formulation | Checks items against the 20 rules of formulating knowledge and suggests fixes. |
 | Image Occlusion | Creates image occlusion items. |
 | Import | Imports web pages, browser tabs, and RSS or Atom feeds. |
 | LaTeX | Renders LaTeX formulas in elements. |
-| [Local API](src/Plugins/SuperMemoAssistant.Plugins.LocalApi/README.md) | Runs a token-protected HTTP server on your computer. Browser extensions and scripts can use it to add elements and navigate. It is off by default. |
+| [Local API](src/Plugins/SuperMemoAssistant.Plugins.LocalApi/README.md) | A token-protected local HTTP server that lets browser extensions and scripts add elements and navigate. Off by default. |
 | PDF | Reads PDF files incrementally and extracts text, images, and page ranges. |
-| Writing | Compiles a branch into one Markdown or HTML document, and imports a Markdown outline as a branch of topics. |
+| Writing | Compiles a branch as one Markdown or HTML document, and imports a Markdown outline as a branch of topics. |
 
-"Browse plugins" in SMA also installs and updates plugins from the [plugin feed](docs/plugin-feed.md).
+Install and update more plugins from **Browse plugins** in SMA ([plugin feed](docs/plugin-feed.md)). Two optional ones are not in the installer:
 
-**Command palette.** Press Ctrl+Alt+Shift+P to find a command of SMA or of a plugin by name and run it. The palette also shows the hotkey of each command. It lists only the commands that can run in the window you came from. To change a hotkey, open the SMA settings (Ctrl+Alt+Shift+O) and go to the Hotkeys tab.
+- [Themes](src/Plugins/SuperMemoAssistant.Plugins.Themes/README.md) restyles SuperMemo's windows, cards, and status bar. It is off until you turn it on. It edits SuperMemo's own files, keeps a backup, and restores the originals when you turn it off.
+- [Hide on Close](src/Plugins/SuperMemoAssistant.Plugins.HideOnClose/README.md) makes SuperMemo's close button hide it to the tray instead of exiting.
 
-**Optional, not in the installer:** the [Themes plugin](src/Plugins/SuperMemoAssistant.Plugins.Themes/README.md) themes the windows, cards, and status bar of SuperMemo. It is off until you turn it on. To add themes, it modifies SuperMemo's own files. It keeps a backup of the originals, and turning the plugin off restores them. The [Hide on Close plugin](src/Plugins/SuperMemoAssistant.Plugins.HideOnClose/README.md) makes SuperMemo's close button hide it to the tray instead of exiting. Install either from "Browse plugins".
+**Command palette:** press Ctrl+Alt+Shift+P to find and run any SMA or plugin command by name. It shows each command's hotkey and lists only the commands that work in the window you came from. Change hotkeys in the SMA settings (Ctrl+Alt+Shift+O), on the Hotkeys tab.
+
+## Privacy
+
+SMA sends no telemetry: no crash reports, analytics, usage data, or device identifiers. Errors go only to log files in `%UserProfile%\SuperMemoAssistant\Logs`. To report a problem, right-click the SMA tray icon, select "Open logs folder", remove anything private from the log, and attach it to a [GitHub issue](https://github.com/sm18lr88/SMA/issues).
+
+SMA goes online only to check GitHub for updates, to list plugins in "Browse plugins", and for plugin features you use that need it, such as dictionary lookups or web imports.
 
 ## Documentation
 
 - [Installation guide](docs/installation.md)
-- [Build, test, and release notes](docs/build.md)
+- [Build, test, and release notes](docs/build.md): build with `dotnet build SuperMemoAssistant.slnx`, test with `dotnet test --solution SuperMemoAssistant.slnx`
 - [Releases and the plugin feed](docs/plugin-feed.md)
 - [Notes for plugin authors](docs/plugin-authors.md)
+- [Contributing](CONTRIBUTING.md), including the source layout
 - [Changelog](CHANGELOG.md)
 - [Project provenance](docs/provenance.md)
-- [Contributing](CONTRIBUTING.md)
-
-## Testing
-
-SMA has unit, integration, and end-to-end tests in `src/Tests`. The end-to-end tests are opt-in. They run against an isolated copy of SuperMemo in a hidden session. Hosted CI has no SuperMemo, so it skips them. See [docs/build.md](docs/build.md).
-
-Automated tests do not cover:
-
-- An update from one published version to the next. The update feed has no releases yet.
-- Interactive use of the plugins, for example a PDF import. The tests check that each plugin loads and connects.
-- How the Themes plugin looks in SuperMemo. A person reviewed screenshots, and no automated test judges the look.
-
-## Build
-
-```powershell
-dotnet build SuperMemoAssistant.slnx
-dotnet test --solution SuperMemoAssistant.slnx
-```
-
-The app builds into `artifacts\app-dev` (ignored by git). The build needs the Visual Studio C++ workload. It treats every warning as an error, and a clean build has 0 warnings. For details, see [docs/build.md](docs/build.md).
-
-## Privacy
-
-SMA sends no telemetry: no crash reports, analytics, usage data, or device identifiers. Errors are written only to log files on your computer, in `%UserProfile%\SuperMemoAssistant\Logs`. To report a problem, right-click the SMA icon in the notification area and select "Open logs folder". Check the log for private information, then attach it to a [GitHub issue](https://github.com/sm18lr88/SMA/issues).
-
-SMA connects to the internet only in three cases: to check for updates on GitHub, to list the plugins in "Browse plugins", and for plugin features that you use and that need it, for example dictionary lookups or web imports.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, what the tests enforce, and what a change must include.
 
 ## License
 
-SMA and its plugins use the [MIT License](LICENSE) of the original project. Third-party dependencies keep their own licenses.
-
-The PDF plugin uses PDFium (BSD-3-Clause), from the `bblanchon.PDFium.Win32` package (Apache-2.0). The PDF viewer control derives from Apache-2.0 code; see the `NOTICE` file in `src/Plugins/SuperMemoAssistant.Plugins.PDF/libs/SuperMemoAssistant.Pdfium.Wpf`.
+SMA and its plugins use the [MIT License](LICENSE) of the original project. Third-party dependencies keep their own licenses. The PDF plugin uses PDFium (BSD-3-Clause) from the `bblanchon.PDFium.Win32` package (Apache-2.0), and its viewer control derives from Apache-2.0 code; see the `NOTICE` file in `src/Plugins/SuperMemoAssistant.Plugins.PDF/libs/SuperMemoAssistant.Pdfium.Wpf`.
 
 Published files do not include the SuperMemo application, collections, personal settings, logs, or private licenses.
-
-## Source layout
-
-- `src/Core`: the app and its core.
-- `src/Interop`: the plugin API.
-- `src/Services`: shared services for the app and the plugins.
-- `src/Plugins`: the plugins, the PDF engine, and its viewer.
-- `src/Themes`: the engine of the Themes plugin and of `sma-cards`.
-- `src/Tools`: the plugin feed generator, and `sma-cards`, a console tool that edits the cards of a collection while SuperMemo is closed.
-- `skills/supermemo-appearance`: an agent skill for AI assistants that change how SuperMemo and its cards look. Link or copy the folder into your assistant's skills folder.
-- `src/Tests`: unit, integration, and end-to-end tests.
-- `libs`: libraries that SMA uses, such as the plugin manager.
-- `build`: the release and plugin feed scripts.

@@ -17,6 +17,19 @@ dotnet test --solution SuperMemoAssistant.slnx
 - 端到端测试需要手动开启(`SMA_E2E=1`)。它们在隐藏桌面上启动 SuperMemo 的沙盒副本。发布前,以及修改启动、插件加载或 Themes 插件之后,请运行它们。
 - 测试按以下顺序查找 SuperMemo:`SMA_SM_ROOT`,SMA 配置的 `sm20.exe`,`.kno` 关联程序。不要在代码、测试、文档或智能体技能中写入盘符或用户文件夹。部分规则有测试检查。
 
+## 源码结构
+
+- `src/Core`:应用及其核心。
+- `src/Interop`:插件 API。
+- `src/Services`:应用和插件共用的服务。
+- `src/Plugins`:插件、PDF 引擎及其查看器。
+- `src/Themes`:Themes 插件和 `sma-cards` 的引擎。
+- `src/Tools`:插件源生成器,以及 `sma-cards`。后者是控制台工具,在 SuperMemo 关闭时编辑集合中的卡片。
+- `skills/supermemo-appearance`:给 AI 助手使用的智能体技能,用于改变 SuperMemo 及其卡片的外观。把该文件夹链接或复制到助手的技能文件夹即可。
+- `src/Tests`:单元、集成和端到端测试。
+- `libs`:SMA 使用的库,例如插件管理器。
+- `build`:发布和插件源脚本。
+
 ## 由测试强制的规则
 
 - `Core` 和 `Interop` 不引用 Themes 引擎。引擎不引用 SMA、WPF 或插件代码,其公开类型是一份固定清单(`ArchitectureTests`)。只在有意为之时才增加公开类型,并在同一次提交中修改清单。
