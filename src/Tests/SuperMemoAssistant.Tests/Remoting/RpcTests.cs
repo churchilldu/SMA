@@ -1,6 +1,7 @@
 // Cross-connection behaviour of the Remoting replacement over real named pipes (both ends in this process).
 namespace SuperMemoAssistant.Tests.Remoting;
 
+using System.IO.Pipes;
 using PluginManager.Remoting;
 using SuperMemoAssistant.Interop.SuperMemo.Content.Contents;
 using SuperMemoAssistant.Interop.SuperMemo.Elements.Builders;
@@ -171,6 +172,29 @@ public sealed class RpcTests : IDisposable
     _server.Dispose();
 
     Assert.Throws<RemotingException>(() => _proxy.Add(1, 1));
+  }
+
+  [Fact]
+  public void AWriteInProgressFailsWithRemotingException_WhenTheConnectionCloses()
+  {
+    var name = RpcEndpoint.NewPipeName();
+    using var server = new NamedPipeServerStream(name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte,
+                                                 PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+    using var peer = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+    peer.Connect(10_000);
+    server.WaitForConnection();
+
+    var connection = new RpcConnection(server, root: null, name);
+    var proxy      = connection.GetRoot<IService>();
+
+    // The frame is far larger than the pipe buffer and the peer reads only its first byte, so the write stays in progress.
+    var call = Task.Run(() => proxy.Title = new string('x', 1 << 20), TestContext.Current.CancellationToken);
+    Assert.NotEqual(-1, peer.ReadByte());
+
+    connection.Dispose();
+
+    var ex = Assert.Throws<AggregateException>(() => call.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
+    Assert.IsType<RemotingException>(ex.InnerException);
   }
 
   public interface IService

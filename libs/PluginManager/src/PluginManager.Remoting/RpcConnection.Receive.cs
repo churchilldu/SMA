@@ -48,7 +48,7 @@ public sealed partial class RpcConnection
 
       Close(null);
     }
-    catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+    catch (Exception ex) when (IsPipeFailure(ex))
     {
       Close(ex);
     }

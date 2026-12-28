@@ -107,13 +107,20 @@ public sealed partial class RpcConnection : IDisposable
         _stream.Write(frame);
         _stream.Flush();
       }
-      catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+      catch (Exception ex) when (IsPipeFailure(ex))
       {
         Close(ex);
         throw new RemotingException($"The connection '{Name}' is closed.", ex);
       }
     }
   }
+
+  /// <summary>
+  ///   True for the exceptions a pipe read or write throws once the connection is gone. Closing the pipe from another
+  ///   thread cancels an operation in progress, which surfaces as <see cref="OperationCanceledException" />.
+  /// </summary>
+  private static bool IsPipeFailure(Exception ex) =>
+    ex is IOException or ObjectDisposedException or InvalidOperationException or OperationCanceledException;
 
   private void TrySend(byte[] frame)
   {
