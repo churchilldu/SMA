@@ -13,7 +13,7 @@
   {
     "PackageName": "SuperMemoAssistant.Plugins.Dictionary",
     "DisplayName": "Dictionary",
-    "Description": "Looks up the selected word in Oxford Dictionaries and creates SuperMemo elements from the definitions.",
+    "Description": "Looks up the selected word in Wiktionary and creates SuperMemo elements from the definitions. No setup or key needed. Needs internet access: the words you look up are sent to Wiktionary and dictionaryapi.dev.",
     "Author": "SMA Community",
     "Labels": [ "Official" ],
     "Project": "src/Plugins/SuperMemoAssistant.Plugins.Dictionary/src/SuperMemoAssistant.Plugins.Dictionary/SuperMemoAssistant.Plugins.Dictionary.csproj"

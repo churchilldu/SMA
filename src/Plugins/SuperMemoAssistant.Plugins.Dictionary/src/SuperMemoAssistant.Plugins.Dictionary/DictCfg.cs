@@ -49,6 +49,7 @@ namespace SuperMemoAssistant.Plugins.Dictionary
   [Form(Mode = DefaultFields.None)]
   [Title("Dictionary Settings",
          IsVisible = "{Env DialogHostContext}")]
+  [Text(DictionaryConst.InternetNotice)]
   [DialogAction("cancel",
                 "Cancel",
                 IsCancel = true)]
@@ -73,9 +74,10 @@ namespace SuperMemoAssistant.Plugins.Dictionary
            StrictValidation = true)]
     public double ExtractPriority { get; set; } = DictionaryConst.DefaultExtractPriority;
 
-    [Field(Name = "Oxford Dict. App Id")]
+    [Text("Optional: Oxford Dictionaries is a paid service. If you have an Oxford Dictionaries API plan, enter its app ID and key. Otherwise, leave these fields empty.")]
+    [Field(Name = "Oxford app ID (optional)")]
     public string AppId { get; set; }
-    [Field(Name = "Oxford Dict. App Key")]
+    [Field(Name = "Oxford app key (optional)")]
     public string AppKey { get; set; }
 
     [JsonIgnore]

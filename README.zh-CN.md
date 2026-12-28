@@ -17,7 +17,7 @@ SuperMemoAssistant(SMA)为 **SuperMemo 20(64 位)** 提供插件:导入图书、
 | 插件 | 功能 |
 | --- | --- |
 | Books | 将 EPUB 图书和 Kindle 标注导入为渐进阅读主题。 |
-| Dictionary | 根据所选单词的释义创建元素。 |
+| Dictionary | 在 Wiktionary 中查询所选单词,并根据释义创建元素。无需设置或密钥;需要联网。 |
 | Formulation | 根据知识表述的 20 条规则检查卡片,并建议如何改进。 |
 | Image Occlusion | 创建图像遮挡卡片。 |
 | Import | 导入网页、浏览器标签页以及 RSS 或 Atom 订阅。 |

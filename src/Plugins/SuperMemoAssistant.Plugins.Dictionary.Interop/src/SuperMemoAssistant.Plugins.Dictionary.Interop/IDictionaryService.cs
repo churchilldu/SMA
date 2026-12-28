@@ -38,7 +38,17 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop
 {
   public interface IDictionaryService
   {
+    /// <summary>
+    ///   True when lookups can run. The default online sources (Wiktionary, dictionaryapi.dev)
+    ///   need no key, so this is always true; Oxford Dictionaries credentials are optional.
+    /// </summary>
     bool CredentialsAvailable { get; }
+
+    /// <summary>
+    ///   Looks up a word. Never returns a lookup failure as an exception: when the word is not
+    ///   found, the internet is not available or the service fails,
+    ///   <see cref="EntryResult.ErrorMessage" /> carries a message for the user.
+    /// </summary>
 
     RemoteTask<EntryResult> LookupEntry(RemoteCancellationToken ct,
                                         string                  word,

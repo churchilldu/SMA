@@ -15,7 +15,7 @@ These nine plugins come with the installer and update with SMA:
 | Plugin | What it does |
 | --- | --- |
 | Books | Imports EPUB books and Kindle highlights as incremental-reading topics. |
-| Dictionary | Creates elements from the definitions of the selected word. |
+| Dictionary | Looks up the selected word in Wiktionary and creates elements from the definitions. No key needed; needs internet access. |
 | Formulation | Checks items against the 20 rules of formulating knowledge and suggests fixes. |
 | Image Occlusion | Creates image occlusion items. |
 | Import | Imports web pages, browser tabs, and RSS or Atom feeds. |

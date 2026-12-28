@@ -32,6 +32,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using Anotar.Serilog;
 using PluginManager.Interop.Sys;
 using Stubble.Core;
@@ -43,6 +47,7 @@ using SuperMemoAssistant.Interop.SuperMemo.Elements.Types;
 using SuperMemoAssistant.Plugins.Dictionary.Interop;
 using SuperMemoAssistant.Plugins.Dictionary.Interop.OxfordDictionaries.Models;
 using SuperMemoAssistant.Plugins.Dictionary.OxfordDictionaries;
+using SuperMemoAssistant.Plugins.Dictionary.Providers;
 using SuperMemoAssistant.Services;
 using SuperMemoAssistant.Sys.Remoting;
 
@@ -55,6 +60,13 @@ namespace SuperMemoAssistant.Plugins.Dictionary
     private static DictCfg                Config           => Svc<DictionaryPlugin>.Plugin.Config;
     private OxfordDictionaryClient OxfordDictClient { get; }
     private StubbleVisitorRenderer MustacheEngine   { get; }
+    private HttpClient             Http             { get; }
+    private DictionaryLookup       Lookup           { get; }
+
+    /// <summary>Oxford is an optional, paid source: used only when the user entered both an app id and key.</summary>
+    private static bool OxfordConfigured =>
+      string.IsNullOrWhiteSpace(Config.AppKey) == false
+      && string.IsNullOrWhiteSpace(Config.AppId) == false;
 
     #endregion
 
@@ -68,6 +80,8 @@ namespace SuperMemoAssistant.Plugins.Dictionary
     {
       OxfordDictClient = new OxfordDictionaryClient();
       MustacheEngine   = CreateStubbleVisitor();
+      Http             = DictionaryHttp.CreateClient();
+      Lookup           = new DictionaryLookup(new WiktionaryProvider(Http), new FreeDictionaryProvider(Http));
     }
 
     #endregion
@@ -78,9 +92,8 @@ namespace SuperMemoAssistant.Plugins.Dictionary
     #region Properties Impl - Public
 
     /// <inheritdoc />
-    public bool CredentialsAvailable =>
-      string.IsNullOrWhiteSpace(Config.AppKey) == false
-      && string.IsNullOrWhiteSpace(Config.AppId) == false;
+    /// <remarks>The keyless sources need no credentials, so lookups are always available.</remarks>
+    public bool CredentialsAvailable => true;
 
     /// <inheritdoc />
     public IElement RootElement => Config.RootDictElement ?? Svc.SM.Registry.Element.Root;
@@ -130,12 +143,31 @@ namespace SuperMemoAssistant.Plugins.Dictionary
         throw new ArgumentException($"Invalid language requested: {language}", nameof(language));
       }
 
-      OxfordDictClient.SetAuthentication(Config.AppId,
-                                         Config.AppKey);
+      return LookupEntryAsync(ct.Token(), word, language);
+    }
 
-      return OxfordDictClient.LookupEntry(ct.Token(),
-                                          word,
-                                          language);
+    private async Task<EntryResult> LookupEntryAsync(CancellationToken ct, string word, string language)
+    {
+      if (string.IsNullOrWhiteSpace(word))
+        return new EntryResult { ErrorMessage = DictionaryConst.NotFoundMessage(word ?? string.Empty), Results = new HeadwordEntry[0] };
+
+      IDefinitionProvider oxford = null;
+
+      if (OxfordConfigured)
+      {
+        OxfordDictClient.SetAuthentication(Config.AppId, Config.AppKey);
+        oxford = new OxfordProvider(OxfordDictClient, language);
+      }
+
+      try
+      {
+        return await Lookup.LookupEntryAsync(word, language, oxford, ct);
+      }
+      catch (OperationCanceledException) when (ct.IsCancellationRequested)
+      {
+        // The lookup window was closed.
+        return null;
+      }
     }
 
     /// <inheritdoc />
@@ -151,12 +183,28 @@ namespace SuperMemoAssistant.Plugins.Dictionary
         throw new ArgumentException($"Invalid language requested: {language}", nameof(language));
       }
 
-      OxfordDictClient.SetAuthentication(Config.AppId,
-                                         Config.AppKey);
+      return LookupLemmaAsync(ct.Token(), word, language);
+    }
 
-      return OxfordDictClient.LookupLemma(ct.Token(),
-                                          word,
-                                          language);
+    private async Task<LemmatronResult> LookupLemmaAsync(CancellationToken ct, string word, string language)
+    {
+      if (OxfordConfigured)
+        try
+        {
+          OxfordDictClient.SetAuthentication(Config.AppId, Config.AppKey);
+
+          var lemmas = await OxfordDictClient.LookupLemma(ct, word, language);
+
+          if (lemmas?.Results?.FirstOrDefault()?.LexicalEntries?.FirstOrDefault()?.InflectionOf?.Any() == true)
+            return lemmas;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+          LogTo.Warning(ex, "Oxford Dictionaries lemma lookup failed for {Word}; looking up the word as selected", word);
+        }
+
+      // Without Oxford there is no lemmatizer: the selected word is looked up as is.
+      return DictionaryLookup.IdentityLemma(word ?? string.Empty, language);
     }
 
     [LogToErrorOnException]
@@ -168,13 +216,22 @@ namespace SuperMemoAssistant.Plugins.Dictionary
       return OxfordDictClient.GetAvailableDictionaries(ct.Token());
     }
 
+    // The attribution is added after the user template, so that customized templates also credit the source.
+    private async Task<string> RenderWithAttributionAsync(EntryResult entryResult)
+    {
+      // Templates saved before 3.2 bind the misspelled "Exemples", so their examples never showed.
+      var template = Config.RenderTemplate?.Replace("Exemples", "Examples") ?? DictionaryConst.DefinitionRenderTemplate;
+      var html     = await MustacheEngine.RenderAsync(template, entryResult);
+
+      return DictionaryLookup.AppendAttribution(html, entryResult.Metadata);
+    }
+
     /// <inheritdoc />
     [LogToErrorOnException]
     public RemoteTask<string> ApplyUserTemplate(EntryResult entryResult)
     {
       // Stubble.Helpers (F_Escape) only works with the visitor renderer, so templates are not compiled.
-      return MustacheEngine.RenderAsync(Config.RenderTemplate, entryResult)
-                           .AsTask()
+      return RenderWithAttributionAsync(entryResult)
                            .ConfigureRemoteTask(ex =>
                            {
                              switch (ex)

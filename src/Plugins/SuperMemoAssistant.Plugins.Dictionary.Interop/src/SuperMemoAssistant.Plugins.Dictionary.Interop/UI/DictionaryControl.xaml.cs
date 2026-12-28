@@ -30,6 +30,8 @@
 
 
 
+using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -93,6 +95,8 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop.UI
     private string Html { get; set; }
 
     private string Word { get; set; }
+
+    private EntryResult Result { get; set; }
 
     #endregion
 
@@ -164,19 +168,38 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop.UI
 
     public bool Extract()
     {
+      // Nothing to extract while loading or after a failed lookup.
+      if (Result == null || Html == null)
+        return false;
+
       if (OnBeforeExtract != null && OnBeforeExtract() == false)
         return false;
+
+      var metadata = Result.Metadata;
+      var builder = new ElementBuilder(ElementType.Topic,
+                                       Html)
+                    .WithParent(Plugin.RootElement)
+                    .WithLayout(Plugin.Layout)
+                    .WithPriority(Plugin.ExtractPriority)
+                    .WithTitle(Word)
+                    .DoNotDisplay();
+
+      if (string.IsNullOrWhiteSpace(metadata?.Provider) == false)
+        builder = builder.WithReference(r =>
+        {
+          r = r.WithSource(string.IsNullOrWhiteSpace(metadata.License)
+                             ? metadata.Provider
+                             : $"{metadata.Provider} ({metadata.License})");
+
+          return string.IsNullOrWhiteSpace(metadata.SourceUrl)
+            ? r
+            : r.WithLink(metadata.SourceUrl);
+        });
 
       bool success = Svc.SM.Registry.Element.Add(
         out _,
         ElemCreationFlags.CreateSubfolders,
-        new ElementBuilder(ElementType.Topic,
-                           Html)
-          .WithParent(Plugin.RootElement)
-          .WithLayout(Plugin.Layout)
-          .WithPriority(Plugin.ExtractPriority)
-          .WithTitle(Word)
-          .DoNotDisplay()
+        builder
       );
 
       var displayError = OnAfterExtract == null || OnAfterExtract(success);
@@ -200,26 +223,65 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop.UI
       //LoadingIndicator.Visibility = Visibility.Visible;
 
       Browser.NavigateToString(DictionaryConst.Loading);
+      BtnExtract.IsEnabled = false;
 
       CancelTokenSource = pending.CancellationTokenSrc;
       Plugin            = pending.Plugin;
+      Result            = null;
+      Html              = null;
 
       pending.EntryResultTask.ContinueWith(
         task =>
         {
-          Html = task?.Result == null
-            ? DictionaryConst.Error
-            : BuildHtml(task.Result).Result;
+          // The window was closed and the lookup cancelled: nothing to show.
+          if (task.IsCanceled)
+            return;
+
+          EntryResult result = null;
+          string      html;
+
+          try
+          {
+            if (task.IsFaulted)
+            {
+              var ex = task.Exception?.GetBaseException();
+              html = DictionaryConst.MessageHtml("An error occurred while looking up the definition.\n" + ex?.Message);
+            }
+            else if (task.Result == null)
+            {
+              html = DictionaryConst.Error;
+            }
+            else if (string.IsNullOrWhiteSpace(task.Result.ErrorMessage) == false)
+            {
+              html = DictionaryConst.MessageHtml(task.Result.ErrorMessage);
+            }
+            else
+            {
+              result = task.Result;
+              html   = BuildHtml(result).Result;
+            }
+          }
+          catch (Exception ex)
+          {
+            result = null;
+            html   = DictionaryConst.MessageHtml("An error occurred while showing the definition.\n" + ex.GetBaseException().Message);
+          }
 
           Dispatcher.Invoke(
             () =>
             {
+              Result               = result;
+              Html                 = result == null ? null : html;
+              Word                 = result?.Results?.FirstOrDefault()?.Word ?? Word;
+              BtnExtract.IsEnabled = result != null;
+
               //LoadingIndicator.IsActive   = false;
               //LoadingIndicator.Visibility = Visibility.Collapsed;
-              Browser.NavigateToString(Html);
+              Browser.NavigateToString(html);
             }
           );
-        }
+        },
+        TaskScheduler.Default
       );
     }
 

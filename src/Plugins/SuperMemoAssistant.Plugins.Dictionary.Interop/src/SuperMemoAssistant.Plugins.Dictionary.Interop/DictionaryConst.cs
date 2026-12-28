@@ -32,6 +32,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using SuperMemoAssistant.Extensions;
 using SuperMemoAssistant.Plugins.Dictionary.Interop.OxfordDictionaries.Models;
 
@@ -80,13 +81,13 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop {
       {{ #Senses }}{{ #Definitions.0 }}
       <li>
         {{ F_Escape Definitions.0 }}
-        {{ #Exemples.0 }}
+        {{ #Examples.0 }}
         <ul>
-        {{ #Exemples }}
+        {{ #Examples }}
           <li><i>{{ F_Escape Text }}</i></li>
-        {{ /Exemples }}
+        {{ /Examples }}
         </ul>
-        {{ /Exemples.0 }}
+        {{ /Examples.0 }}
       </li>
       {{ /Definitions.0 }}{{ /Senses }}
     {{ /Entries }}
@@ -106,6 +107,26 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop {
 {{ /Results.0 }}
 </body>
 </html>";
+
+
+    /// <summary>Shown in the settings and when a lookup fails because the internet is not available.</summary>
+    public const string InternetNotice =
+      "The dictionary looks words up online (Wiktionary). It needs internet access, and the words you look up are sent to Wiktionary and dictionaryapi.dev.";
+
+    public const string OfflineMessage = "Could not connect to the dictionary. Check your internet connection and try again.";
+
+    public static string NotFoundMessage(string word) => $"No definition found for \"{word}\".";
+
+    public static string ServiceErrorMessage(string detail) =>
+      $"The dictionary service did not answer ({detail}). Try again later.";
+
+    /// <summary>Wraps a plain-text message for the user in a small HTML page. The text is HTML-encoded.</summary>
+    public static string MessageHtml(string message)
+    {
+      var body = WebUtility.HtmlEncode(message ?? string.Empty).Replace("\n", "<br/>");
+
+      return $"<body>\r\n <div style=\"margin: auto\"><p>{body}</p></div>\r\n</body>";
+    }
 
 
     public const double DefaultExtractPriority = 30.0;

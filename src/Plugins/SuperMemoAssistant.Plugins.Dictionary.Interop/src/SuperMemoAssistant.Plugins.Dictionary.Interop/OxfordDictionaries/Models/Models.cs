@@ -44,6 +44,15 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop.OxfordDictionaries.Model
 
     public string Provider { get; set; }
 
+    /// <summary>Page of the entry at the source, if known (for attribution).</summary>
+    public string SourceUrl { get; set; }
+
+    /// <summary>License of the content, for example "CC BY-SA 4.0", if known.</summary>
+    public string License { get; set; }
+
+    /// <summary>Link to the license text, if known.</summary>
+    public string LicenseUrl { get; set; }
+
     #endregion
   }
 
@@ -197,6 +206,12 @@ namespace SuperMemoAssistant.Plugins.Dictionary.Interop.OxfordDictionaries.Model
 
     public Metadata        Metadata { get; set; }
     public HeadwordEntry[] Results  { get; set; }
+
+    /// <summary>
+    ///   Set when the lookup failed (word not found, no internet, service error). The text is
+    ///   meant for the user. <see cref="Results" /> is empty in that case.
+    /// </summary>
+    public string ErrorMessage { get; set; }
 
     #endregion
   }
